@@ -1,0 +1,63 @@
+name: Sync Jarvis
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # every hour
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["site/**", "sync/**", ".github/workflows/sync.yml"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Pull myUPES + LMS, update calendar
+        env:
+          UPES_SAP_ID: ${{ secrets.UPES_SAP_ID }}
+          UPES_PASSWORD: ${{ secrets.UPES_PASSWORD }}
+          LMS_ICAL_URL: ${{ secrets.LMS_ICAL_URL }}
+          GCAL_SERVICE_ACCOUNT: ${{ secrets.GCAL_SERVICE_ACCOUNT }}
+          GCAL_CALENDAR_ID: ${{ secrets.GCAL_CALENDAR_ID }}
+          DASHBOARD_PASSPHRASE: ${{ secrets.DASHBOARD_PASSPHRASE }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ATTENDANCE_TARGET: ${{ vars.ATTENDANCE_TARGET || '75' }}
+        run: python sync/main.py
+      - name: Save alert state
+        run: |
+          git config user.name "jarvis-bot"
+          git config user.email "jarvis-bot@users.noreply.github.com"
+          git add state/seen.json
+          git diff --cached --quiet || git commit -m "sync: update alert state [skip ci]"
+          git push
+      - name: Refuse to publish unencrypted data
+        run: |
+          if [ -f site/data.json ]; then
+            echo "::error::Set the DASHBOARD_PASSPHRASE secret so your data is encrypted before it goes on the web."
+            exit 1
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
