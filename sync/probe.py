@@ -49,3 +49,20 @@ d2 = p.post("student-attendance/studentattendancesummary", {"SearchString": "das
 print("DASHBOARD keys:", sorted(d2.keys()) if isinstance(d2, dict) else type(d2).__name__)
 a = d2.get("AttendanceSummary") if isinstance(d2, dict) else None
 print("DASHBOARD AttendanceSummary keys:", sorted(a.keys()) if isinstance(a, dict) else type(a).__name__)
+sub, stype, bad, cond_present = set(), set(), 0, 0
+for c in info:
+    for d in c.get("AttendanceDetails") or []:
+        sub.add(str(d.get("AttendanceSubTypeCode"))); stype.add(str(d.get("SessionType")))
+        if not str(d.get("SessionDate") or "")[:4].isdigit(): bad += 1
+print("SUBTYPE codes:", sorted(sub)); print("SESSION types:", sorted(stype)); print("undated rows:", bad)
+S = r.get("AttendanceSummary") or {}
+tot = sum(len(c.get("AttendanceDetails") or []) for c in info)
+pres = sum(str(d.get("AttendanceStatus")).upper().startswith("PRESENT") for c in info for d in c.get("AttendanceDetails") or [])
+print("rows vs portal TotalSessionCount equal:", tot == S.get("TotalSessionCount"), "| present vs TotalAttendance equal:", pres == S.get("TotalAttendance"))
+print("portal has condoned:", bool(S.get("TotalCondonedAttendanceCount")))
+try:
+    mine = pres / tot * 100
+    print("my % minus portal %: sign", "+" if mine > float(S.get("TotalPresentPercentage") or 0) + .5 else "-" if mine < float(S.get("TotalPresentPercentage") or 0) - .5 else "0",
+          "| portal termwise differs from overall:", S.get("TotalPresentPercentage") != S.get("TotalPresentPercentageTermWise"))
+except Exception as e:
+    print("cmp error", e)
