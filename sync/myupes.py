@@ -55,6 +55,7 @@ class MyUPES:
         self.user_id = ""
         self.email = ""
         self.name = ""
+        self.portal_overall = None
         self._login(sap_id.strip().replace(" ", ""), password.strip("\r\n"))
 
     # ---- auth -------------------------------------------------------------
@@ -118,14 +119,24 @@ class MyUPES:
             "StartDate": start, "EndDate": dt.date.today().isoformat(),
             "TermStartDate": start, "TermEndDate": end,
         }) or {}
+        # The portal's own formula (verified against its TotalPresentPercentage):
+        #   % = present / (sessions - condoned absences)
+        # Condoned = absences marked CNDN-ATTNDNC (duty leave, medical, etc.); they don't count against you.
         out = []
         for c in r.get("AttendanceInfo") or []:
             dets = [d for d in c.get("AttendanceDetails") or []
                     if re.match(r"\d{4}-\d{2}-\d{2}", str(d.get("SessionDate") or ""))]
             present = sum(str(d.get("AttendanceStatus") or "").upper().startswith("PRESENT") for d in dets)
+            condoned = sum(1 for d in dets if d.get("AttendanceSubTypeCode") == "CNDN-ATTNDNC"
+                           and not str(d.get("AttendanceStatus") or "").upper().startswith("PRESENT"))
             out.append({"name": clean(c.get("CourseName")),
                         "code": str(c.get("CohortCode") or c.get("CourseId") or ""),
-                        "present": present, "total": len(dets)})
+                        "present": present, "total": len(dets) - condoned, "condoned": condoned})
+        summ = r.get("AttendanceSummary") or {}
+        try:
+            self.portal_overall = float(summ.get("TotalPresentPercentage"))
+        except (TypeError, ValueError):
+            self.portal_overall = None
         return out
 
     def timetable(self, monday: dt.date) -> list[dict]:

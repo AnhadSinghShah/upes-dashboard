@@ -327,7 +327,7 @@ function render(){
 
   $('#dayTitle').textContent=now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
   const A=subs.reduce((a,s)=>a+s.attended,0),T=subs.reduce((a,s)=>a+s.total,0);
-  $('#chips').innerHTML=`<span class="chip"><b>${left.length}</b> classes left</span><span class="chip"><b>${dur(freeGaps(today).filter(g=>g[1]>nm).reduce((a,g)=>a+g[1]-Math.max(g[0],nm),0))||'0m'}</b> free</span><span class="chip"><b>${T?Math.round(A/T*100):0}%</b> overall</span>`;
+  $('#chips').innerHTML=`<span class="chip"><b>${left.length}</b> classes left</span><span class="chip"><b>${dur(freeGaps(today).filter(g=>g[1]>nm).reduce((a,g)=>a+g[1]-Math.max(g[0],nm),0))||'0m'}</b> free</span><span class="chip"><b>${D.attendanceCheck&&D.attendanceCheck.portal!=null?Math.floor(D.attendanceCheck.portal):T?Math.floor(A/T*100):0}%</b> overall</span>${D.attendanceCheck&&!D.attendanceCheck.verified&&D.lastSync?'<span class="chip hot">⚠ attendance not matching portal, check myUPES</span>':''}`;
 
   /* classes column, with free gaps */
   let o='',cur=8*60;
@@ -355,11 +355,11 @@ function render(){
   /* attendance column (riskiest first) */
   const ranked=subs.map(s=>({s,ai:attInfo(s.attended,s.total,target)})).sort((a,b)=>a.ai.pct-b.ai.pct);
   const attCard=({s,ai})=>{const pc=ai.pct*100,col=ai.need?'var(--red)':ai.skip<=1?'var(--amber)':'var(--green)';
-    return `<div class="card"><h5>${esc(s.name)}</h5><div class="prog"><i style="width:${Math.min(100,pc)}%;background:${col}"></i><u style="left:${target}%"></u></div><div class="foot"><span>${pc.toFixed(0)}% · ${s.attended}/${s.total}</span>${ai.need?`<span class="hot">attend next ${ai.need}</span>`:`<span style="color:${col};font-weight:600">can skip ${ai.skip}</span>`}</div></div>`};
+    return `<div class="card"><h5>${esc(s.name)}</h5><div class="prog"><i style="width:${Math.min(100,pc)}%;background:${col}"></i><u style="left:${target}%"></u></div><div class="foot"><span>${pc.toFixed(0)}% · ${s.attended}/${s.total}${s.condoned?` · ${s.condoned} condoned`:''}</span>${ai.need?`<span class="hot">attend next ${ai.need}</span>`:`<span style="color:${col};font-weight:600">can skip ${ai.skip}</span>`}</div></div>`};
   $('#colAtt').innerHTML=ranked.map(attCard).join('');$('#n3').textContent=`${low.length} below ${target}%`;
 
   /* full attendance table */
-  $('#attTable').innerHTML=ranked.map(({s,ai})=>{const pc=ai.pct*100;return `<div class="trow"><span><span class="dot" style="background:${s.color}"></span>&nbsp; ${esc(s.name)}</span><span class="pc ${ai.need?'hot':''}">${pc.toFixed(1)}%</span><span class="x" style="color:var(--sub)">${s.attended}/${s.total}</span><span class="v">${ai.need?`<span class="hot">attend the next ${ai.need}</span>`:`can skip ${ai.skip} more`}</span></div>`}).join('');
+  $('#attTable').innerHTML=ranked.map(({s,ai})=>{const pc=ai.pct*100;return `<div class="trow"><span><span class="dot" style="background:${s.color}"></span>&nbsp; ${esc(s.name)}</span><span class="pc ${ai.need?'hot':''}">${pc.toFixed(1)}%</span><span class="x" style="color:var(--sub)">${s.attended}/${s.total}${s.condoned?`<br><small>+${s.condoned} condoned</small>`:''}</span><span class="v">${ai.need?`<span class="hot">attend the next ${ai.need}</span>`:`can skip ${ai.skip} more`}</span></div>`}).join('');
 
   renderWeek(day);
   const N=D.notices||[];

@@ -55,6 +55,16 @@ def match_subject(course: str, subjects: dict) -> str | None:
     return best if score >= 2 else None
 
 
+def attendance_check(subjects: dict, portal) -> dict:
+    """Compare our overall % with the portal's own number, so the site can flag a mismatch."""
+    a = sum(s["attended"] for s in subjects.values())
+    t = sum(s["total"] for s in subjects.values())
+    ours = round(a / t * 100, 2) if t else None
+    theirs = getattr(portal, "portal_overall", None) if portal else None
+    ok = ours is not None and theirs is not None and abs(ours - theirs) < 0.6
+    return {"ours": ours, "portal": theirs, "verified": ok}
+
+
 def main() -> int:
     target = float(env("ATTENDANCE_TARGET") or 75)
     now = dt.datetime.now(IST)
@@ -95,7 +105,7 @@ def main() -> int:
             raise RuntimeError("not logged in")
         for c in portal.attendance():
             k = subject(c["name"], c["code"])
-            subjects[k].update(attended=c["present"], total=c["total"])
+            subjects[k].update(attended=c["present"], total=c["total"], condoned=c.get("condoned", 0))
     except Exception as e:  # keep going: a partial dashboard beats none
         errors.append(f"attendance: {e}")
 
@@ -137,6 +147,7 @@ def main() -> int:
         "lastSync": now.isoformat(),
         "target": target,
         "subjects": subjects,
+        "attendanceCheck": attendance_check(subjects, portal),
         "timetable": sorted(timetable, key=lambda x: (x["date"], x["start"])),
         "deadlines": [{k: d[k] for k in ("title", "sub", "due", "kind", "url", "course")} for d in deadlines],
         "notices": notices,
