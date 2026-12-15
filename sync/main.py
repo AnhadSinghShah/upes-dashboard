@@ -146,6 +146,8 @@ def main() -> int:
     SITE.mkdir(exist_ok=True)
     if env("DASHBOARD_PASSPHRASE"):
         (SITE / "data.enc.json").write_text(json.dumps(seal(data, env("DASHBOARD_PASSPHRASE").strip())))
+        import ics
+        (SITE / ics.feed_name(env("DASHBOARD_PASSPHRASE").strip())).write_text(ics.build(classes, deadlines))
     else:
         (SITE / "data.json").write_text(json.dumps(data, ensure_ascii=False, indent=1))
 

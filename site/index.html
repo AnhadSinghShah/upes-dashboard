@@ -13,10 +13,10 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--page);color:var(--ink);font:14px/1.45 var(--font);-webkit-font-smoothing:antialiased;transition:background .4s}
 button,input{font:inherit;color:inherit}
-.frame{position:relative;max-width:1240px;margin:40px auto 60px;border-radius:26px;overflow:hidden;border:6px solid #111;background:#111;box-shadow:0 40px 90px -40px rgba(60,20,40,.45)}
-.hero{position:relative;height:640px}
+.frame{position:relative;min-height:100vh;overflow:hidden;background:#111;padding-bottom:40px}
+.hero{position:relative;height:max(560px,66vh)}
 #sky{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
-.nav{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:30px 70px;color:var(--hero)}
+.nav{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:26px 5vw;color:var(--hero)}
 .brand{font-weight:800;font-size:20px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
 .brand i{width:10px;height:10px;border-radius:50%;background:#ff5a3c;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
 .links{display:flex;gap:34px;font-weight:500;font-size:14px}
@@ -31,7 +31,7 @@ button,input{font:inherit;color:inherit}
 .cta input::placeholder{color:#8a8a92}
 .cta button{border:0;border-radius:999px;background:#16161a;color:#fff;padding:10px 18px;font-weight:700;cursor:pointer}
 .reply{min-height:24px;margin-top:14px;font-weight:600;font-size:15px}
-.app{position:relative;z-index:3;margin:-230px 70px 70px;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.45);background:var(--panel);border-radius:22px 22px 0 0;display:grid;grid-template-columns:200px 1fr;min-height:560px;transition:background .4s}
+.app{position:relative;z-index:3;margin:-210px auto 0;width:min(1320px,calc(100% - 8vw));border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.45);background:var(--panel);border-radius:22px 22px 0 0;display:grid;grid-template-columns:200px 1fr;min-height:560px;transition:background .4s}
 .side{background:var(--side);border-radius:22px 0 0 0;padding:26px 16px;display:flex;flex-direction:column;gap:4px}
 .side h4{font-size:15px;font-weight:600;padding:0 10px 18px}
 .side button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;font-weight:500;font-size:13.5px;color:var(--ink)}
@@ -82,8 +82,46 @@ button,input{font:inherit;color:inherit}
 #lock .box{background:var(--panel);color:var(--ink);border-radius:22px;padding:34px 34px 28px;width:min(380px,90vw);text-align:center}
 #lock h3{font-size:22px;font-weight:700}#lock p{color:var(--sub);margin-top:6px;font-size:13px}
 #lock input{margin-top:20px;width:100%;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:12px 18px;text-align:center}
-.foot2{text-align:center;font-size:12px;color:var(--sub);padding:0 0 40px}
-@media(max-width:980px){.frame{margin:0;border:0;border-radius:0}.nav{padding:22px}.links{display:none}.app{margin:-200px 12px 0;grid-template-columns:1fr}.side{flex-direction:row;overflow:auto;border-radius:22px 22px 0 0;padding:12px}.side h4,.side .sp,.side .tiny{display:none}.board{grid-template-columns:1fr}.cta input{width:150px}.trow{grid-template-columns:1fr 60px}.trow .x,.trow .v{grid-column:1/-1}}
+.foot2{position:relative;z-index:3;text-align:center;font-size:12px;color:rgba(255,255,255,.75);padding:22px 0 0}
+
+.side .grp{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:14px 12px 6px}
+.side .cnt{margin-left:auto;font-size:11px;color:var(--faint)}
+.btn{border:0;border-radius:999px;background:var(--active);color:var(--activeInk);padding:9px 16px;font-weight:600;cursor:pointer;font-size:13px;white-space:nowrap}
+.btn.light{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.fld{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-size:14px;outline:none;min-width:0}
+.fld:focus{border-color:var(--ink)}
+select.fld{padding:9px 10px}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.row2 .grow{flex:1}
+.notes{display:grid;grid-template-columns:280px 1fr;gap:16px;min-height:460px}
+.nlist{display:flex;flex-direction:column;gap:8px;max-height:560px;overflow:auto}
+.nitem{all:unset;cursor:pointer;background:var(--card);border-radius:12px;padding:12px 14px;border:1.5px solid transparent}
+.nitem.on{border-color:var(--ink)}
+.nitem b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nitem span{font-size:12px;color:var(--sub);display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.editor{background:var(--card);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.editor input.t{all:unset;font-size:22px;font-weight:700}
+.editor textarea{all:unset;flex:1;min-height:340px;font-size:15px;line-height:1.65;white-space:pre-wrap}
+.editor .meta2{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--sub);flex-wrap:wrap}
+.task{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.task input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink)}
+.task .tx{flex:1}.task.done .tx{text-decoration:line-through;color:var(--faint)}
+.task small{display:block;font-size:12px;color:var(--sub)}
+.x{all:unset;cursor:pointer;color:var(--faint);font-size:18px;padding:0 4px}.x:hover{color:var(--red)}
+.focus{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+.timer{background:var(--c3);border-radius:20px;padding:34px;text-align:center}
+.timer .big{font-size:clamp(56px,9vw,96px);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.timer .mode{font-weight:600;color:var(--sub);margin-bottom:12px}
+.timer .ctl{display:flex;gap:8px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tile{background:var(--card);border-radius:16px;padding:16px;position:relative}
+.tile .n{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.tile .l{font-size:13px;color:var(--sub);margin-top:4px}
+.tile .x{position:absolute;top:10px;right:10px}
+.tile a{color:inherit;text-decoration:none;font-weight:600}
+.grade{display:grid;grid-template-columns:1fr 90px 90px 30px;gap:8px;align-items:center;margin-bottom:8px}
+.sgpa{font-size:42px;font-weight:800}
+@media(max-width:980px){.links{display:none}.board{grid-template-columns:1fr}.notes,.focus{grid-template-columns:1fr}.app{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto;border-radius:22px 22px 0 0;padding:10px;gap:4px;scrollbar-width:none}.side::-webkit-scrollbar{display:none}.side h4,.side .sp,.side .tiny,.side .grp{display:none}.side button{white-space:nowrap;flex:none;padding:9px 12px}.side .cnt{display:none}}
+@media(max-width:640px){.hero{height:520px}.nav{padding:18px 18px}.copy{margin-top:34px}.copy h1{font-size:32px}.copy p{font-size:15px}.cta{display:flex;flex-wrap:wrap;margin:22px 12px 0;padding:6px 6px 6px 18px;font-size:14px}.cta input{flex:1;width:auto;min-width:0;font-size:14px}.app{width:calc(100% - 20px);margin-top:-150px}.main{padding:16px 14px 22px}.bar{flex-wrap:wrap}.bar h2{font-size:18px}.chips{flex-wrap:wrap}.week{min-width:620px}#v-week{overflow-x:auto}.trow{grid-template-columns:1fr 60px}.trow .x,.trow .v{grid-column:1/-1}.grade{grid-template-columns:1fr 70px 70px 26px}.ghost{padding:7px 14px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -92,7 +130,7 @@ button,input{font:inherit;color:inherit}
   <div class="hero">
     <div class="nav">
       <div class="brand"><i></i>Chili</div>
-      <div class="links"><a href="#" data-v="board">Today</a><a href="#" data-v="week">Week</a><a href="#" data-v="att">Attendance</a><a href="#" data-v="notices">Portal</a><a href="https://lms.upes.ac.in" target="_blank" rel="noopener">LMS</a><a href="https://calendar.google.com" target="_blank" rel="noopener">Calendar</a></div>
+      <div class="links"><a href="#" data-v="board">Today</a><a href="#" data-v="week">Week</a><a href="#" data-v="att">Attendance</a><a href="#" data-v="notes">Notes</a><a href="#" data-v="todo">Tasks</a><a href="https://lms.upes.ac.in" target="_blank" rel="noopener">LMS</a><a href="https://calendar.google.com" target="_blank" rel="noopener">Calendar</a></div>
       <button class="ghost" id="themeBtn">Dark</button>
     </div>
     <div class="copy">
@@ -109,6 +147,13 @@ button,input{font:inherit;color:inherit}
       <button data-v="week"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Timeline</button>
       <button data-v="att"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Attendance</button>
       <button data-v="notices"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>Portal</button>
+      <div class="grp">My stuff</div>
+      <button data-v="notes"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM15 3v4h4M8 12h8M8 16h6"/></svg>Notes<span class="cnt" id="cNotes"></span></button>
+      <button data-v="todo"><svg viewBox="0 0 24 24"><path d="M4 6l2 2 4-4M4 14l2 2 4-4M13 6h7M13 14h7"/></svg>Tasks<span class="cnt" id="cTodo"></span></button>
+      <button data-v="focus"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM9 2h6"/></svg>Focus</button>
+      <button data-v="exams"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V9l6-5 6 5v11M10 20v-6h4v6"/></svg>Exams</button>
+      <button data-v="grades"><svg viewBox="0 0 24 24"><path d="M4 19h16M7 15l3-4 3 2 4-6"/></svg>SGPA</button>
+      <button data-v="links"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Links</button>
       <div class="sp"></div>
       <div class="tiny"><span id="src">demo data</span><br>synced <span id="sync">never</span></div>
     </aside>
@@ -123,11 +168,24 @@ button,input{font:inherit;color:inherit}
       </div>
       <div class="view" id="v-week" hidden><div class="bar"><h2>This week</h2><div class="chips"><span class="chip">gaps are free time</span></div></div><div class="week" id="wk"></div></div>
       <div class="view" id="v-att" hidden><div class="bar"><h2>Attendance</h2><label class="chip tgt">target <input id="tgt" type="number" min="1" max="99" value="75"> %</label></div><div class="table" id="attTable"></div></div>
+      <div class="view" id="v-notes" hidden><div class="bar"><h2>Notes</h2><div class="chips"><button class="btn light" id="nExport">Back up</button><label class="btn light">Restore<input type="file" id="nImport" accept=".json" hidden></label><button class="btn" id="nNew">+ New note</button></div></div>
+        <div class="notes"><div><input class="fld" id="nSearch" placeholder="Search notes" style="width:100%;margin-bottom:10px"><div class="nlist" id="nList"></div></div><div class="editor" id="nEd"></div></div></div>
+      <div class="view" id="v-todo" hidden><div class="bar"><h2>Tasks</h2><div class="chips"><button class="btn light" id="tClear">Clear done</button></div></div>
+        <div class="row2"><input class="fld grow" id="tText" placeholder="What do you need to do?"><select class="fld" id="tSub"></select><input class="fld" type="date" id="tDue"><button class="btn" id="tAdd">Add</button></div><div id="tList"></div></div>
+      <div class="view" id="v-focus" hidden><div class="bar"><h2>Focus</h2><div class="chips"><span class="chip" id="fToday"></span></div></div>
+        <div class="focus"><div class="timer"><div class="mode" id="fMode">Focus</div><div class="big" id="fClock">25:00</div><div class="ctl"><select class="fld" id="fSub"></select><button class="btn" id="fGo">Start</button><button class="btn light" id="fReset">Reset</button></div><div class="ctl"><button class="btn light" data-len="25">25 min</button><button class="btn light" data-len="50">50 min</button><button class="btn light" data-len="5">5 break</button></div></div><div><div class="tiles" id="fStats"></div></div></div></div>
+      <div class="view" id="v-exams" hidden><div class="bar"><h2>Exam countdown</h2></div>
+        <div class="row2"><input class="fld grow" id="eName" placeholder="Exam, e.g. DBMS end-sem"><input class="fld" type="date" id="eDate"><button class="btn" id="eAdd">Add</button></div><div class="tiles" id="eList"></div></div>
+      <div class="view" id="v-grades" hidden><div class="bar"><h2>SGPA calculator</h2><div class="chips"><span class="chip">10-point scale</span></div></div>
+        <div class="focus"><div class="table" style="padding:16px"><div class="grade" style="font-size:12px;color:var(--sub)"><span>Subject</span><span>Credits</span><span>Grade</span><span></span></div><div id="gRows"></div><button class="btn light" id="gAdd">+ Add subject</button></div><div class="timer" style="background:var(--c2)"><div class="mode">Your SGPA</div><div class="sgpa big" id="gOut">0.00</div><div class="l" id="gNote" style="margin-top:10px;color:var(--sub)"></div></div></div></div>
+      <div class="view" id="v-links" hidden><div class="bar"><h2>Quick links</h2></div>
+        <div class="row2"><input class="fld" id="lName" placeholder="Name"><input class="fld grow" id="lUrl" placeholder="https://"><button class="btn" id="lAdd">Add</button></div><div class="tiles" id="lList"></div></div>
       <div class="view" id="v-notices" hidden><div class="bar"><h2>From myUPES</h2></div><div class="table" id="notices"></div></div>
     </div>
   </div>
+  <div class="foot2">Chili reads myUPES and the LMS every hour. Notes, tasks and tools are saved on this device; use Back up in Notes to move them.</div>
 </div>
-<div class="foot2">Chili reads myUPES and the LMS every hour and keeps your Google Calendar in sync.</div>
+
 <div id="lock" hidden><div class="box"><h3>Hi, it's Chili.</h3><p>Enter your passphrase to unlock your data. This device will remember it.</p><input id="lockIn" type="password" autocomplete="current-password" placeholder="passphrase"><p id="lockMsg"></p></div></div>
 <script>
 /* =========================================================
@@ -349,7 +407,7 @@ function paintSky(){
   cx.fillStyle=P.mtn[2];cx.beginPath();cx.moveTo(W*.95,H*.74);cx.lineTo(W*.92,H*.785);cx.lineTo(W*.945,H*.775);cx.lineTo(W*.96,H*.79);cx.lineTo(W*.975,H*.765);cx.closePath();cx.fill();
   // cloud bank
   const C=[[.2,.72,.46],[.5,.8,.4],[.8,.66,.5],[.04,.8,.26],[.97,.5,.3],[.64,.9,.36],[.34,.88,.34]];
-  C.forEach(([x,y,w])=>cumulus(W*x,H*y,W*w,P,r));
+  const CW=Math.max(W,820);C.forEach(([x,y,w])=>cumulus(W*x,H*y,CW*w,P,r));
   cx.fillStyle=P.dark;cx.beginPath();cx.moveTo(-10,H);cx.lineTo(-10,H*.86);cx.lineTo(W*.08,H*.8);cx.lineTo(W*.16,H*.9);cx.lineTo(W*.22,H);cx.fill();
   // right hill + pines
   cx.fillStyle=P.hill;cx.beginPath();cx.moveTo(W*.8,H);cx.quadraticCurveTo(W*.9,H*.82,W*1.02,H*.86);cx.lineTo(W*1.02,H);cx.fill();
@@ -366,7 +424,7 @@ addEventListener('resize',()=>{clearTimeout(paintSky._);paintSky._=setTimeout(pa
 
 /* ---------- ask chili ---------- */
 function say(m){$('#say').textContent=m;clearTimeout(say._);say._=setTimeout(()=>$('#say').textContent='',9000)}
-function ask(){
+var ask=function(){
   const q=$('#ask').value.toLowerCase().trim();$('#ask').value='';if(!q)return;
   const now=new Date(),nm=now.getHours()*60+now.getMinutes(),today=classesOn(dayIdx());
   if(/dark|night/.test(q)){localStorage.cTheme='dark';setTheme('dark');return say('Dark mode on.')}
@@ -375,13 +433,120 @@ function ask(){
   if(/free|gap/.test(q)){const g=freeGaps(today).filter(g=>g[1]>nm);return say(g.length?'You\'re free '+g.map(x=>`${fmt(Math.max(x[0],nm))}–${fmt(x[1])}`).join(', ')+'.':'No free time left before 6.')}
   if(/skip|bunk|att/.test(q)){const subs=Object.values(D.subjects).filter(s=>s.total);const m=subs.find(s=>q.includes(s.name.toLowerCase().split(' ')[0]));const list=m?[m]:subs;return say(list.map(s=>{const a=attInfo(s.attended,s.total,target);return `${s.name}: ${a.need?'attend the next '+a.need:'skip '+a.skip}`}).join(' · '))}
   if(/due|deadline|assign/.test(q)){const d=D.deadlines.map(x=>({...x,d:dueDate(x)})).filter(x=>x.d>now).sort((a,b)=>a.d-b.d)[0];return say(d?`${d.title}, ${d.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}.`:'Nothing due.')}
-  say('I know: next class, free time, can I skip, what\'s due, dark, morning.');
-}
+  say('I know: next class, free time, can I skip, what\'s due, dark, morning, note: …, todo: …');
+};
 $('#ask').onkeydown=e=>{if(e.key==='Enter')ask()};$('#askGo').onclick=e=>{e.preventDefault();ask()};
 $('#tgt').oninput=e=>{target=Math.min(99,Math.max(1,+e.target.value||75));localStorage.jTarget=target;render()};
 setInterval(render,30000);
 function tick(){}
-setTheme(theme);load();
+
+/* =========================================================
+   MY STUFF — notes, tasks, focus, exams, SGPA, links.
+   Saved in this browser (localStorage). Back up / restore moves it between devices.
+   ========================================================= */
+const ST_KEY='chili.v1';
+const ST=Object.assign({notes:[],todos:[],exams:[],grades:[],links:[
+  {name:'myUPES',url:'https://myupes-beta.upes.ac.in'},{name:'LMS',url:'https://lms.upes.ac.in'},
+  {name:'Outlook',url:'https://outlook.office.com'},{name:'Google Calendar',url:'https://calendar.google.com'}],focus:{}},JSON.parse(localStorage.getItem(ST_KEY)||'{}'));
+const save=()=>localStorage.setItem(ST_KEY,JSON.stringify(ST));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const subNames=()=>Object.values(D.subjects).map(s=>s.name);
+const subOpts=(sel='',none='No subject')=>`<option value="">${none}</option>`+subNames().map(n=>`<option ${n===sel?'selected':''}>${esc(n)}</option>`).join('');
+const todayKey=()=>new Date().toISOString().slice(0,10);
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'})};
+
+/* ---- notes ---- */
+let curNote=null;
+function renderNotes(){
+  const q=($('#nSearch').value||'').toLowerCase();
+  const list=ST.notes.filter(n=>!q||(n.title+' '+n.body+' '+(n.sub||'')).toLowerCase().includes(q)).sort((a,b)=>(b.pinned-a.pinned)||(b.updated-a.updated));
+  $('#nList').innerHTML=list.map(n=>`<button class="nitem ${n.id===curNote?'on':''}" data-id="${n.id}"><b>${n.pinned?'📌 ':''}${esc(n.title||'Untitled')}</b><span>${esc(n.sub||'General')} · ${ago(n.updated)}</span><span>${esc(n.body.slice(0,80))}</span></button>`).join('')||'<div style="color:var(--sub);padding:8px">No notes yet. Press “+ New note”.</div>';
+  const n=ST.notes.find(x=>x.id===curNote);
+  $('#nEd').innerHTML=n?`<input class="t" id="nT" value="${esc(n.title)}" placeholder="Title"><div class="meta2"><select class="fld" id="nS">${subOpts(n.sub,'General')}</select><button class="btn light" id="nPin">${n.pinned?'Unpin':'Pin'}</button><button class="btn light" id="nDel">Delete</button><span>saved ${ago(n.updated)}</span></div><textarea id="nB" placeholder="Write anything: lecture notes, formulas, ideas…">${esc(n.body)}</textarea>`
+    :'<div style="color:var(--sub);margin:auto;text-align:center">Pick a note or make a new one.<br>Tip: type <b>note: buy lab coat</b> into Ask Chili.</div>';
+  if(n){const up=()=>{n.title=$('#nT').value;n.body=$('#nB').value;n.sub=$('#nS').value;n.updated=Date.now();save();clearTimeout(up._);up._=setTimeout(()=>{const keep=document.activeElement.id;renderNotes();const el=$('#'+keep);if(el){el.focus();if(el.setSelectionRange&&keep!=='nS'){const L=el.value.length;el.setSelectionRange(L,L)}}},1500)};
+    $('#nT').oninput=up;$('#nB').oninput=up;$('#nS').onchange=up;
+    $('#nPin').onclick=()=>{n.pinned=!n.pinned;save();renderNotes()};
+    $('#nDel').onclick=()=>{if(confirm('Delete this note?')){ST.notes=ST.notes.filter(x=>x!==n);curNote=null;save();renderNotes()}};}
+  $('#cNotes').textContent=ST.notes.length||'';
+}
+function addNote(body='',title=''){const n={id:uid(),title,body,sub:'',pinned:false,updated:Date.now()};ST.notes.push(n);curNote=n.id;save();renderNotes();return n}
+$('#nNew').onclick=()=>{addNote();show('notes');setTimeout(()=>$('#nT')&&$('#nT').focus(),50)};
+$('#nList').onclick=e=>{const b=e.target.closest('.nitem');if(b){curNote=b.dataset.id;renderNotes()}};
+$('#nSearch').oninput=renderNotes;
+$('#nExport').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(ST,null,1)],{type:'application/json'}));a.download=`chili-backup-${todayKey()}.json`;a.click()};
+$('#nImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(confirm('Replace what is on this device with the backup?')){Object.assign(ST,d);save();renderAll()}}catch(_){alert('That file is not a Chili backup.')}};
+
+/* ---- tasks ---- */
+function renderTodos(){
+  const now=new Date();now.setHours(0,0,0,0);
+  const L=[...ST.todos].sort((a,b)=>(a.done-b.done)||((a.due||'9')<(b.due||'9')?-1:1));
+  $('#tList').innerHTML=L.map(t=>{const late=t.due&&!t.done&&new Date(t.due)<now;const d=t.due?calDays(new Date(t.due+'T00:00'),new Date()):null;
+    return `<div class="task ${t.done?'done':''}"><input type="checkbox" data-id="${t.id}" ${t.done?'checked':''}><div class="tx">${esc(t.text)}<small>${[t.sub,t.due?(late?'<span class="hot">overdue</span>':d===0?'today':d===1?'tomorrow':new Date(t.due+'T00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})):''].filter(Boolean).join(' · ')}</small></div><button class="x" data-del="${t.id}">×</button></div>`}).join('')||'<div style="color:var(--sub)">Nothing to do. Nice.</div>';
+  const open=ST.todos.filter(t=>!t.done).length;$('#cTodo').textContent=open||'';
+}
+function addTodo(text,sub='',due=''){ST.todos.push({id:uid(),text,sub,due,done:false});save();renderTodos()}
+$('#tAdd').onclick=()=>{const v=$('#tText').value.trim();if(!v)return;addTodo(v,$('#tSub').value,$('#tDue').value);$('#tText').value=''};
+$('#tText').onkeydown=e=>{if(e.key==='Enter')$('#tAdd').click()};
+$('#tList').onclick=e=>{const c=e.target.closest('input[type=checkbox]'),d=e.target.closest('[data-del]');if(c){const t=ST.todos.find(x=>x.id===c.dataset.id);t.done=c.checked;save();renderTodos()}if(d){ST.todos=ST.todos.filter(x=>x.id!==d.dataset.del);save();renderTodos()}};
+$('#tClear').onclick=()=>{ST.todos=ST.todos.filter(t=>!t.done);save();renderTodos()};
+
+/* ---- focus timer ---- */
+let fLen=25,fLeft=25*60,fRun=null,fBreak=false;
+function fDraw(){$('#fClock').textContent=`${pad(Math.floor(fLeft/60))}:${pad(fLeft%60)}`;$('#fMode').textContent=fBreak?'Break':'Focus';$('#fGo').textContent=fRun?'Pause':'Start';document.title=fRun?`${$('#fClock').textContent} · Chili`:'Chili';
+  const day=ST.focus[todayKey()]||{};const tot=Object.values(day).reduce((a,b)=>a+b,0);$('#fToday').innerHTML=`<b>${tot}</b> min focused today`;
+  const week={};for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);Object.entries(ST.focus[d.toISOString().slice(0,10)]||{}).forEach(([k,v])=>week[k]=(week[k]||0)+v)}
+  $('#fStats').innerHTML=Object.entries(week).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="tile"><div class="n">${v>=60?Math.floor(v/60)+'h ':''}${v%60}m</div><div class="l">${esc(k)} · last 7 days</div></div>`).join('')||'<div class="tile"><div class="l">Finish a focus session and your study time per subject shows up here.</div></div>'}
+function fDone(){clearInterval(fRun);fRun=null;if(!fBreak){const k=todayKey(),s=$('#fSub').value||'General';ST.focus[k]=ST.focus[k]||{};ST.focus[k][s]=(ST.focus[k][s]||0)+fLen;save();try{new Notification('Chili',{body:'Focus session done. Take a break.'})}catch(_){}}
+  fBreak=!fBreak;fLen=fBreak?5:25;fLeft=fLen*60;fDraw()}
+$('#fGo').onclick=()=>{if(fRun){clearInterval(fRun);fRun=null}else{if(window.Notification&&Notification.permission==='default')Notification.requestPermission();fRun=setInterval(()=>{fLeft--;if(fLeft<=0)fDone();else fDraw()},1000)}fDraw()};
+$('#fReset').onclick=()=>{clearInterval(fRun);fRun=null;fLeft=fLen*60;fDraw()};
+document.querySelectorAll('[data-len]').forEach(b=>b.onclick=()=>{clearInterval(fRun);fRun=null;fLen=+b.dataset.len;fBreak=fLen<=10;fLeft=fLen*60;fDraw()});
+
+/* ---- exams ---- */
+function renderExams(){$('#eList').innerHTML=[...ST.exams].sort((a,b)=>a.date<b.date?-1:1).map(x=>{const d=calDays(new Date(x.date+'T00:00'),new Date());return `<div class="tile" style="background:${d<0?'var(--card)':d<=7?'var(--c1)':'var(--c3)'}"><button class="x" data-del="${x.id}">×</button><div class="n">${d<0?'done':d===0?'Today':d+' days'}</div><div class="l"><b style="color:var(--ink)">${esc(x.name)}</b><br>${new Date(x.date+'T00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</div></div>`}).join('')||'<div style="color:var(--sub)">Add your exams to see a countdown.</div>'}
+$('#eAdd').onclick=()=>{const n=$('#eName').value.trim(),d=$('#eDate').value;if(!n||!d)return;ST.exams.push({id:uid(),name:n,date:d});save();$('#eName').value='';renderExams()};
+$('#eList').onclick=e=>{const d=e.target.closest('[data-del]');if(d){ST.exams=ST.exams.filter(x=>x.id!==d.dataset.del);save();renderExams()}};
+
+/* ---- SGPA ---- */
+const GP={O:10,'A+':9,A:8,'B+':7,B:6,C:5,P:4,F:0};
+function renderGrades(){
+  if(!ST.grades.length)ST.grades=subNames().map(n=>({name:n,credits:3,grade:'A'}));
+  $('#gRows').innerHTML=ST.grades.map((g,i)=>`<div class="grade"><input class="fld" data-i="${i}" data-k="name" value="${esc(g.name)}"><input class="fld" type="number" min="0" max="10" data-i="${i}" data-k="credits" value="${g.credits}"><select class="fld" data-i="${i}" data-k="grade">${Object.keys(GP).map(k=>`<option ${k===g.grade?'selected':''}>${k}</option>`).join('')}</select><button class="x" data-del="${i}">×</button></div>`).join('');
+  const c=ST.grades.reduce((a,g)=>a+(+g.credits||0),0),p=ST.grades.reduce((a,g)=>a+(+g.credits||0)*GP[g.grade],0);
+  $('#gOut').textContent=c?(p/c).toFixed(2):'0.00';$('#gNote').textContent=`${c} credits · O=10, A+=9, A=8, B+=7, B=6, C=5, P=4`;
+}
+$('#gRows').oninput=e=>{const el=e.target;if(el.dataset.k){ST.grades[el.dataset.i][el.dataset.k]=el.value;save();const c=ST.grades.reduce((a,g)=>a+(+g.credits||0),0),p=ST.grades.reduce((a,g)=>a+(+g.credits||0)*GP[g.grade],0);$('#gOut').textContent=c?(p/c).toFixed(2):'0.00'}};
+$('#gRows').onclick=e=>{const d=e.target.closest('[data-del]');if(d){ST.grades.splice(+d.dataset.del,1);save();renderGrades()}};
+$('#gAdd').onclick=()=>{ST.grades.push({name:'',credits:3,grade:'A'});save();renderGrades()};
+
+/* ---- links ---- */
+function renderLinks(){const keep=$('#lList .tile[style]');$('#lList').innerHTML=ST.links.map((l,i)=>`<div class="tile"><button class="x" data-del="${i}">×</button><a href="${/^https?:\/\//.test(l.url)?esc(l.url):'#'}" target="_blank" rel="noopener">${esc(l.name)} ↗</a><div class="l">${esc(l.url.replace(/^https?:\/\//,''))}</div></div>`).join('');if(keep)$('#lList').prepend(keep)}
+$('#lAdd').onclick=()=>{let u=$('#lUrl').value.trim();const n=$('#lName').value.trim()||u;if(!u)return;if(!/^https?:\/\//.test(u))u='https://'+u;ST.links.push({name:n,url:u});save();$('#lName').value=$('#lUrl').value='';renderLinks()};
+$('#lList').onclick=e=>{const d=e.target.closest('[data-del]');if(d){ST.links.splice(+d.dataset.del,1);save();renderLinks()}};
+
+function renderAll(){$('#tSub').innerHTML=subOpts();$('#fSub').innerHTML=subOpts('','General');renderNotes();renderTodos();fDraw();renderExams();renderGrades();renderLinks()}
+
+/* Ask Chili: "note: …" and "todo: …" */
+const _ask=ask;
+ask=function(){const raw=$('#ask').value.trim(),q=raw.toLowerCase();
+  let m=raw.match(/^(note|notes)\s*:?\s+(.+)/i);if(m){addNote(m[2],m[2].split(/[.\n]/)[0].slice(0,40));$('#ask').value='';return say('Saved to your notes.')}
+  m=raw.match(/^(todo|task|remind me to)\s*:?\s+(.+)/i);if(m){addTodo(m[2]);$('#ask').value='';return say('Added to your tasks.')}
+  if(/^(notes|tasks|focus|exams|sgpa|links)$/.test(q)){show(q==='tasks'?'todo':q==='sgpa'?'grades':q);$('#ask').value='';document.querySelector('.app').scrollIntoView({behavior:'smooth'});return}
+  return _ask()};
+$('#ask').onkeydown=e=>{if(e.key==='Enter')ask()};$('#askGo').onclick=e=>{e.preventDefault();ask()};
+
+async function calLink(){
+  const pass=localStorage.jPass;if(!pass||!location.protocol.startsWith('http'))return;
+  const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('chili-cal:'+pass)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,20);
+  const url=new URL(`cal-${h}.ics`,location.href).href;
+  const g='https://calendar.google.com/calendar/u/0/r?cid='+encodeURIComponent(url.replace(/^https:/,'webcal:'));
+  const el=document.createElement('div');el.className='tile';el.style.background='var(--c2)';
+  el.innerHTML=`<a href="${g}" target="_blank" rel="noopener">Add Chili to Google Calendar ↗</a><div class="l">Classes and deadlines with reminders. Or copy this link into Google Calendar → Other calendars → From URL:<br><code style="word-break:break-all;font-size:11px">${esc(url)}</code></div>`;
+  $('#lList').prepend(el);
+}
+
+setTheme(theme);renderAll();load().then(()=>{renderAll();calLink()});
 </script>
 </body>
 </html>
