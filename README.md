@@ -1,4 +1,4 @@
-# Jarvis: my UPES dashboard
+# Chili: my UPES desk
 
 A personal dashboard for UPES that's better than the portal:
 
@@ -7,7 +7,7 @@ A personal dashboard for UPES that's better than the portal:
 - **Deadlines** from the LMS (Moodle) with countdowns
 - **Google Calendar**: classes (10 min reminder) and deadlines (1 day + 3 h reminders)
 - **Telegram alerts** for new deadlines and subjects dropping below your target
-- Switchable sceneries (dawn, day, sunset, night, rain, sakura) that follow the time of day
+- Painted sky in a morning theme and a dark theme (switches with the time of day, or by hand)
 
 An hourly GitHub Action pulls your data, encrypts it with your passphrase and
 publishes the site to GitHub Pages. Nothing personal is committed to the repo.
@@ -47,7 +47,7 @@ Talk to [@BotFather](https://t.me/BotFather) → `/newbot` → copy the token. M
 ### Publish the site
 **Settings → Pages → Source: GitHub Actions.** Pages on a private repo needs GitHub Pro, which is
 free with the [GitHub Student Developer Pack](https://education.github.com/pack). Then
-**Actions → Sync Jarvis → Run workflow**. Your site appears at `https://<you>.github.io/upes-dashboard/`.
+**Actions → Sync Chili → Run workflow**. Your site appears at `https://<you>.github.io/upes-dashboard/`.
 
 ## How it reads your data
 myUPES has no public API. `sync/myupes.py` uses the same JSON endpoints the official

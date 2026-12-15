@@ -156,7 +156,7 @@ def main() -> int:
             need = -(-(p * s["total"] - s["attended"]) // (1 - p))
             lines.append(f"⚠ {s['name']} is at {s['attended'] / s['total'] * 100:.1f}%. Attend the next {int(need)} to get back to {target:g}%.")
         if lines:
-            alerts.send(env("TELEGRAM_BOT_TOKEN"), env("TELEGRAM_CHAT_ID"), "Jarvis\n\n" + "\n".join(lines))
+            alerts.send(env("TELEGRAM_BOT_TOKEN"), env("TELEGRAM_CHAT_ID"), "Chili\n\n" + "\n".join(lines))
     STATE.parent.mkdir(exist_ok=True)
     STATE.write_text(json.dumps({"deadlines": sorted({h(d["uid"]) for d in deadlines} | set(state["deadlines"]))[-500:],
                                  "low": low}, indent=1))
