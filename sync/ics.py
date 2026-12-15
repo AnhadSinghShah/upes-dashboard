@@ -15,7 +15,7 @@ def feed_name(passphrase: str) -> str:
 
 
 def _esc(s: str) -> str:
-    return (s or "").replace("\\", "\\\\").replace(";", "\;").replace(",", "\\,").replace("\n", "\\n")
+    return (s or "").replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
 
 
 def _t(d: dt.datetime) -> str:
