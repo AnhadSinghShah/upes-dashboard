@@ -62,6 +62,9 @@ def main() -> int:
     monday = today - dt.timedelta(days=today.weekday())
     errors: list[str] = []
 
+    if not env("UPES_SAP_ID") or not env("UPES_PASSWORD"):
+        print("::error::Add the UPES_SAP_ID and UPES_PASSWORD secrets in Settings > Secrets and variables > Actions.")
+        return 1
     portal = MyUPES(env("UPES_SAP_ID", ""), env("UPES_PASSWORD", ""))
     subjects: dict[str, dict] = {}
 
