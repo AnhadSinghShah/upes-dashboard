@@ -65,7 +65,11 @@ def main() -> int:
     if not env("UPES_SAP_ID") or not env("UPES_PASSWORD"):
         print("::error::Add the UPES_SAP_ID and UPES_PASSWORD secrets in Settings > Secrets and variables > Actions.")
         return 1
-    portal = MyUPES(env("UPES_SAP_ID", ""), env("UPES_PASSWORD", ""))
+    uid, pw = env("UPES_SAP_ID", "").strip(), env("UPES_PASSWORD", "")
+    kind = "email" if "@" in uid else "digits" if uid.isdigit() else "mixed"
+    print(f"login id: {len(uid)} chars, {kind}; password: {len(pw)} chars"
+          f"{', has leading/trailing space' if pw != pw.strip() else ''}")
+    portal = MyUPES(uid, pw)
     subjects: dict[str, dict] = {}
 
     def subject(name: str, code: str = "") -> str:
