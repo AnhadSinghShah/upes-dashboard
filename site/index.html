@@ -118,7 +118,7 @@ select.fld{padding:9px 10px}
 .tile .l{font-size:13px;color:var(--sub);margin-top:4px}
 .tile .x{position:absolute;top:10px;right:10px}
 .tile a{color:inherit;text-decoration:none;font-weight:600}
-.grade{display:grid;grid-template-columns:1fr 90px 90px 30px;gap:8px;align-items:center;margin-bottom:8px}
+.drop{display:block;border:2px dashed var(--line);border-radius:16px;padding:26px;text-align:center;cursor:pointer;margin-bottom:14px;background:var(--card)}.drop.over{border-color:var(--ink)}.drop span{font-size:12px;color:var(--sub)}.ficon{width:38px;height:46px;border-radius:6px;background:var(--c1);display:grid;place-items:center;font-size:10px;font-weight:800;color:#8a2e5a;margin-bottom:10px}.tile select{margin-top:8px;width:100%}.grade{display:grid;grid-template-columns:1fr 90px 90px 30px;gap:8px;align-items:center;margin-bottom:8px}
 .sgpa{font-size:42px;font-weight:800}
 @media(max-width:980px){.links{display:none}.board{grid-template-columns:1fr}.notes,.focus{grid-template-columns:1fr}.app{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto;border-radius:22px 22px 0 0;padding:10px;gap:4px;scrollbar-width:none}.side::-webkit-scrollbar{display:none}.side h4,.side .sp,.side .tiny,.side .grp{display:none}.side button{white-space:nowrap;flex:none;padding:9px 12px}.side .cnt{display:none}}
 @media(max-width:640px){.hero{height:520px}.nav{padding:18px 18px}.copy{margin-top:34px}.copy h1{font-size:32px}.copy p{font-size:15px}.cta{display:flex;flex-wrap:wrap;margin:22px 12px 0;padding:6px 6px 6px 18px;font-size:14px}.cta input{flex:1;width:auto;min-width:0;font-size:14px}.app{width:calc(100% - 20px);margin-top:-150px}.main{padding:16px 14px 22px}.bar{flex-wrap:wrap}.bar h2{font-size:18px}.chips{flex-wrap:wrap}.week{min-width:620px}#v-week{overflow-x:auto}.trow{grid-template-columns:1fr 60px}.trow .x,.trow .v{grid-column:1/-1}.grade{grid-template-columns:1fr 70px 70px 26px}.ghost{padding:7px 14px;font-size:13px}}
@@ -130,7 +130,7 @@ select.fld{padding:9px 10px}
   <div class="hero">
     <div class="nav">
       <div class="brand"><i></i>Chili</div>
-      <div class="links"><a href="#" data-v="board">Today</a><a href="#" data-v="week">Week</a><a href="#" data-v="att">Attendance</a><a href="#" data-v="notes">Notes</a><a href="#" data-v="todo">Tasks</a><a href="https://lms.upes.ac.in" target="_blank" rel="noopener">LMS</a><a href="https://calendar.google.com" target="_blank" rel="noopener">Calendar</a></div>
+      <div class="links"><a href="#" data-v="board">Today</a><a href="#" data-v="week">Week</a><a href="#" data-v="att">Attendance</a><a href="#" data-v="notes">Notes</a><a href="#" data-v="files">PDFs</a><a href="#" data-v="todo">Tasks</a><a href="https://lms.upes.ac.in" target="_blank" rel="noopener">LMS</a><a href="https://calendar.google.com" target="_blank" rel="noopener">Calendar</a></div>
       <button class="ghost" id="themeBtn">Dark</button>
     </div>
     <div class="copy">
@@ -149,6 +149,7 @@ select.fld{padding:9px 10px}
       <button data-v="notices"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>Portal</button>
       <div class="grp">My stuff</div>
       <button data-v="notes"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM15 3v4h4M8 12h8M8 16h6"/></svg>Notes<span class="cnt" id="cNotes"></span></button>
+      <button data-v="files"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg>PDFs<span class="cnt" id="cFiles"></span></button>
       <button data-v="todo"><svg viewBox="0 0 24 24"><path d="M4 6l2 2 4-4M4 14l2 2 4-4M13 6h7M13 14h7"/></svg>Tasks<span class="cnt" id="cTodo"></span></button>
       <button data-v="focus"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM9 2h6"/></svg>Focus</button>
       <button data-v="exams"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V9l6-5 6 5v11M10 20v-6h4v6"/></svg>Exams</button>
@@ -170,6 +171,9 @@ select.fld{padding:9px 10px}
       <div class="view" id="v-att" hidden><div class="bar"><h2>Attendance</h2><label class="chip tgt">target <input id="tgt" type="number" min="1" max="99" value="75"> %</label></div><div class="table" id="attTable"></div></div>
       <div class="view" id="v-notes" hidden><div class="bar"><h2>Notes</h2><div class="chips"><button class="btn light" id="nExport">Back up</button><label class="btn light">Restore<input type="file" id="nImport" accept=".json" hidden></label><button class="btn" id="nNew">+ New note</button></div></div>
         <div class="notes"><div><input class="fld" id="nSearch" placeholder="Search notes" style="width:100%;margin-bottom:10px"><div class="nlist" id="nList"></div></div><div class="editor" id="nEd"></div></div></div>
+      <div class="view" id="v-files" hidden><div class="bar"><h2>PDFs & files</h2><div class="chips"><span class="chip" id="fsUse"></span></div></div>
+        <label class="drop" id="drop"><input type="file" id="fsIn" multiple accept=".pdf,application/pdf,image/*,.ppt,.pptx,.doc,.docx" hidden><b>Drop PDFs here</b> or tap to choose<br><span>notes, slides, question papers. They stay saved in this browser.</span></label>
+        <div class="row2"><input class="fld grow" id="fsQ" placeholder="Search files"><select class="fld" id="fsSub"></select></div><div class="tiles" id="fsList"></div></div>
       <div class="view" id="v-todo" hidden><div class="bar"><h2>Tasks</h2><div class="chips"><button class="btn light" id="tClear">Clear done</button></div></div>
         <div class="row2"><input class="fld grow" id="tText" placeholder="What do you need to do?"><select class="fld" id="tSub"></select><input class="fld" type="date" id="tDue"><button class="btn" id="tAdd">Add</button></div><div id="tList"></div></div>
       <div class="view" id="v-focus" hidden><div class="bar"><h2>Focus</h2><div class="chips"><span class="chip" id="fToday"></span></div></div>
@@ -316,6 +320,8 @@ function render(){
   if(nxt){const s=D.subjects[nxt.sub]||{name:nxt.sub};bits.push(toMin(nxt.start)<=nm?`You're in ${s.name} till ${nxt.end}.`:`Next up: ${s.name} at ${nxt.start}.`)}
   else bits.push(today.length?'Classes are done for today.':'No classes today.');
   if(dls[0]){const d=calDays(dls[0].d,now);bits.push(`${dls[0].title} is due ${d===0?'today':d===1?'tomorrow':'in '+d+' days'}.`)}
+  const ex=((typeof ST!=='undefined'&&ST.exams)||[]).map(x=>({...x,dd:calDays(new Date(x.date+'T00:00'),now)})).filter(x=>x.dd>=0).sort((a,b)=>a.dd-b.dd)[0];
+  if(ex&&ex.dd<=7) bits.unshift(ex.dd===0?`${ex.name} exam is today. You've got this.`:ex.dd===1?`${ex.name} exam is tomorrow.`:`${ex.name} exam in ${ex.dd} days.`);
   if(low.length) bits.push(low.length===1?`Don't skip ${low[0].name}.`:`${low.length} subjects are below ${target}%.`);
   $('#lede').textContent=bits.join(' ');
 
@@ -336,8 +342,9 @@ function render(){
   if(!today.length) o='<div class="card free"><h5>No classes</h5><div class="meta">The whole day is yours.</div></div>';
   $('#colClasses').innerHTML=o;$('#n1').textContent=`${today.length} today`;
 
-  /* due column */
-  const in14=dls.filter(x=>x.d-now<14*864e5);
+  /* due column (+ your exams) */
+  const myEx=((typeof ST!=='undefined'&&ST.exams)||[]).map(x=>({title:'Exam: '+x.name,d:new Date(x.date+'T09:00'),kind:'exam',exam:1})).filter(x=>calDays(x.d,now)>=0);
+  const in14=[...dls,...myEx].filter(x=>x.d-now<14*864e5||x.exam&&calDays(x.d,now)<=14).sort((a,b)=>a.d-b.d);
   $('#colDue').innerHTML=in14.map(x=>{
     const d=calDays(x.d,now),sub=x.sub&&D.subjects[x.sub];
     const u=d<=1?[3,'High','var(--red)']:d<=4?[2,'Medium','var(--amber)']:[1,'Low','#7fb7cf'];
@@ -505,8 +512,8 @@ document.querySelectorAll('[data-len]').forEach(b=>b.onclick=()=>{clearInterval(
 
 /* ---- exams ---- */
 function renderExams(){$('#eList').innerHTML=[...ST.exams].sort((a,b)=>a.date<b.date?-1:1).map(x=>{const d=calDays(new Date(x.date+'T00:00'),new Date());return `<div class="tile" style="background:${d<0?'var(--card)':d<=7?'var(--c1)':'var(--c3)'}"><button class="x" data-del="${x.id}">×</button><div class="n">${d<0?'done':d===0?'Today':d+' days'}</div><div class="l"><b style="color:var(--ink)">${esc(x.name)}</b><br>${new Date(x.date+'T00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</div></div>`}).join('')||'<div style="color:var(--sub)">Add your exams to see a countdown.</div>'}
-$('#eAdd').onclick=()=>{const n=$('#eName').value.trim(),d=$('#eDate').value;if(!n||!d)return;ST.exams.push({id:uid(),name:n,date:d});save();$('#eName').value='';renderExams()};
-$('#eList').onclick=e=>{const d=e.target.closest('[data-del]');if(d){ST.exams=ST.exams.filter(x=>x.id!==d.dataset.del);save();renderExams()}};
+$('#eAdd').onclick=()=>{const n=$('#eName').value.trim(),d=$('#eDate').value;if(!n||!d)return;ST.exams.push({id:uid(),name:n,date:d});save();$('#eName').value='';renderExams();render()};
+$('#eList').onclick=e=>{const d=e.target.closest('[data-del]');if(d){ST.exams=ST.exams.filter(x=>x.id!==d.dataset.del);save();renderExams();render()}};
 
 /* ---- SGPA ---- */
 const GP={O:10,'A+':9,A:8,'B+':7,B:6,C:5,P:4,F:0};
@@ -525,7 +532,31 @@ function renderLinks(){const keep=$('#lList .tile[style]');$('#lList').innerHTML
 $('#lAdd').onclick=()=>{let u=$('#lUrl').value.trim();const n=$('#lName').value.trim()||u;if(!u)return;if(!/^https?:\/\//.test(u))u='https://'+u;ST.links.push({name:n,url:u});save();$('#lName').value=$('#lUrl').value='';renderLinks()};
 $('#lList').onclick=e=>{const d=e.target.closest('[data-del]');if(d){ST.links.splice(+d.dataset.del,1);save();renderLinks()}};
 
-function renderAll(){$('#tSub').innerHTML=subOpts();$('#fSub').innerHTML=subOpts('','General');renderNotes();renderTodos();fDraw();renderExams();renderGrades();renderLinks()}
+
+/* ---- PDFs & files: stored in IndexedDB (this browser) ---- */
+const DB=new Promise((res,rej)=>{const o=indexedDB.open('chili-files',1);o.onupgradeneeded=()=>o.result.createObjectStore('files',{keyPath:'id'});o.onsuccess=()=>res(o.result);o.onerror=()=>rej(o.error)});
+const tx=async(mode,fn)=>{const db=await DB;return new Promise((res,rej)=>{const t=db.transaction('files',mode),st=t.objectStore('files'),r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})};
+let FILES=[];
+async function loadFiles(){FILES=(await tx('readonly',st=>st.getAll()))||[];renderFiles()}
+const kb=n=>n>1e6?(n/1e6).toFixed(1)+' MB':Math.ceil(n/1e3)+' KB';
+function renderFiles(){
+  const q=($('#fsQ').value||'').toLowerCase(),sub=$('#fsSub').value;
+  const L=FILES.filter(f=>(!q||f.name.toLowerCase().includes(q))&&(!sub||f.sub===sub)).sort((a,b)=>b.added-a.added);
+  $('#fsList').innerHTML=L.map(f=>`<div class="tile"><button class="x" data-del="${f.id}">×</button><div class="ficon">${esc((f.name.split('.').pop()||'').toUpperCase().slice(0,4))}</div><a href="#" data-open="${f.id}">${esc(f.name)}</a><div class="l">${kb(f.size)} · ${ago(f.added)}</div><select class="fld" data-sub="${f.id}">${subOpts(f.sub,'No subject')}</select></div>`).join('')||'<div style="color:var(--sub)">No files yet.</div>';
+  $('#cFiles').textContent=FILES.length||'';
+  const tot=FILES.reduce((a,f)=>a+f.size,0);$('#fsUse').innerHTML=`<b>${FILES.length}</b> files · ${kb(tot)}`;
+}
+async function addFiles(list){for(const f of list){const rec={id:uid(),name:f.name,type:f.type,size:f.size,added:Date.now(),sub:$('#fsSub').value||'',blob:f};await tx('readwrite',st=>st.put(rec))}
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();await loadFiles();say(`Saved ${list.length} file${list.length>1?'s':''}.`)}
+$('#fsIn').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+const dz=$('#drop');['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over')}));dz.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
+$('#fsQ').oninput=renderFiles;$('#fsSub').onchange=renderFiles;
+$('#fsList').onclick=async e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');
+  if(o){e.preventDefault();const f=FILES.find(x=>x.id===o.dataset.open);window.open(URL.createObjectURL(f.blob),'_blank')}
+  if(d&&confirm('Delete this file from Chili?')){await tx('readwrite',st=>st.delete(d.dataset.del));loadFiles()}};
+$('#fsList').onchange=async e=>{const s2=e.target.closest('[data-sub]');if(s2){const f=FILES.find(x=>x.id===s2.dataset.sub);f.sub=s2.value;await tx('readwrite',st=>st.put(f))}};
+
+function renderAll(){$('#fsSub').innerHTML=subOpts('','All subjects');$('#tSub').innerHTML=subOpts();$('#fSub').innerHTML=subOpts('','General');renderNotes();renderTodos();fDraw();renderExams();renderGrades();renderLinks()}
 
 /* Ask Chili: "note: …" and "todo: …" */
 const _ask=ask;
@@ -546,7 +577,7 @@ async function calLink(){
   $('#lList').prepend(el);
 }
 
-setTheme(theme);renderAll();load().then(()=>{renderAll();calLink()});
+setTheme(theme);renderAll();loadFiles();load().then(()=>{renderAll();calLink()});
 </script>
 </body>
 </html>
