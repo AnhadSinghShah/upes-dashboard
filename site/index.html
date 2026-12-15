@@ -15,7 +15,7 @@ body{background:var(--page);color:var(--ink);font:14px/1.45 var(--font);-webkit-
 button,input{font:inherit;color:inherit}
 .frame{position:relative;max-width:1240px;margin:40px auto 60px;border-radius:26px;overflow:hidden;border:6px solid #111;background:#111;box-shadow:0 40px 90px -40px rgba(60,20,40,.45)}
 .hero{position:relative;height:640px}
-#sky{position:absolute;inset:0;width:100%;height:100%}
+#sky{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
 .nav{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:30px 70px;color:var(--hero)}
 .brand{font-weight:800;font-size:20px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
 .brand i{width:10px;height:10px;border-radius:50%;background:#ff5a3c;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
@@ -316,6 +316,7 @@ const PAL={
   morning:{sky:['#1f93d1','#3aa6dc','#6cc0e6'],cl:['#c86fa6','#e98fbf','#f6a98e','#ffd0a1'],mtn:['#6f7fa6','#a9b3cf','#e9edf5'],hill:'#c9a53a',hill2:'#8d8a3c',dark:'#1d2f55',pine:'#1f3b3a',stars:0},
   dark:{sky:['#070b22','#141a45','#2b2a66'],cl:['#2c2752','#463a77','#6b5299','#a77fb8'],mtn:['#20264a','#323a66','#5b6390'],hill:'#2c3550',hill2:'#212842',dark:'#0b1230',pine:'#0a1424',stars:1}
 };
+const PX=+(localStorage.cPixel||4); // pixel size: 1 = smooth, 4 = chunky
 const cv=$('#sky'),cx=cv.getContext('2d');let W,H;
 function rnd(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
 function cumulus(x,y,w,P,r){
@@ -338,11 +339,11 @@ function cumulus(x,y,w,P,r){
 function pine(x,base,h,col){cx.fillStyle=col;cx.fillRect(x-h*.015,base-h*.2,h*.03,h*.2);const tiers=7;for(let i=0;i<tiers;i++){const t=i/tiers,w=h*(.22-.025*i),y=base-h*.12-t*h*.85;cx.beginPath();cx.moveTo(x-w,y);cx.lineTo(x+w,y);cx.lineTo(x,y-h*.24);cx.closePath();cx.fill()}}
 function paintSky(){
   if(!cv.isConnected)return;
-  const r0=cv.getBoundingClientRect(),k=Math.min(2,devicePixelRatio||1);W=r0.width;const FH=r0.height;H=Math.min(640,FH);cv.width=W*k;cv.height=FH*k;cx.setTransform(k,0,0,k,0,0);
+  const r0=cv.getBoundingClientRect(),k=1/PX;W=r0.width;const FH=r0.height;H=Math.min(640,FH);cv.width=Math.ceil(W*k);cv.height=Math.ceil(FH*k);cx.setTransform(k,0,0,k,0,0);
   const P=PAL[theme],r=rnd(42);
   const g=cx.createLinearGradient(0,0,0,H);P.sky.forEach((c,i)=>g.addColorStop(i/(P.sky.length-1),c));cx.fillStyle=g;cx.fillRect(0,0,W,H);
-  if(P.stars){for(let i=0;i<220;i++){cx.globalAlpha=.2+r()*.8;cx.fillStyle='#fff';const s=r()<.08?2:1.1;cx.fillRect(r()*W,r()*H*.6,s,s)}cx.globalAlpha=1;
-    const mx=W*.84,my=H*.24,mr=26;const gl=cx.createRadialGradient(mx,my,0,mx,my,mr*6);gl.addColorStop(0,'rgba(255,240,220,.35)');gl.addColorStop(1,'rgba(255,240,220,0)');cx.fillStyle=gl;cx.fillRect(0,0,W,H);cx.fillStyle='#fff3dc';cx.beginPath();cx.arc(mx,my,mr,0,7);cx.fill()}
+  if(P.stars){for(let i=0;i<220;i++){cx.globalAlpha=.2+r()*.8;cx.fillStyle='#fff';const s=r()<.08?2:1.1;cx.fillRect(r()*W,r()*H*.6,s*PX*.6,s*PX*.6)}cx.globalAlpha=1;
+    const mx=W*.18,my=H*.2,mr=26;const gl=cx.createRadialGradient(mx,my,0,mx,my,mr*6);gl.addColorStop(0,'rgba(255,240,220,.35)');gl.addColorStop(1,'rgba(255,240,220,0)');cx.fillStyle=gl;cx.fillRect(0,0,W,H);cx.fillStyle='#fff3dc';cx.beginPath();cx.arc(mx,my,mr,0,7);cx.fill()}
   // back mountains (right) and dark mountain (left)
   cx.fillStyle=P.mtn[0];cx.beginPath();cx.moveTo(W*.62,H);cx.lineTo(W*.78,H*.8);cx.lineTo(W*.86,H*.84);cx.lineTo(W*.95,H*.74);cx.lineTo(W*1.02,H*.79);cx.lineTo(W*1.02,H);cx.fill();
   cx.fillStyle=P.mtn[2];cx.beginPath();cx.moveTo(W*.95,H*.74);cx.lineTo(W*.92,H*.785);cx.lineTo(W*.945,H*.775);cx.lineTo(W*.96,H*.79);cx.lineTo(W*.975,H*.765);cx.closePath();cx.fill();
@@ -359,7 +360,7 @@ function paintSky(){
   cx.fillStyle=P.dark;cx.fillRect(0,H*.985,W*.22,FH);
   [[.04,1.08,.3],[.09,1.12,.22],[.93,1.1,.32],[.97,1.06,.26]].forEach(([x,b,h])=>pine(W*x,H*b,H*h,P.pine));
   // paper grain
-  const id=cx.getImageData(0,0,cv.width,cv.height),d=id.data;for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*14;d[i]+=n;d[i+1]+=n;d[i+2]+=n}cx.putImageData(id,0,0);
+  const id=cx.getImageData(0,0,cv.width,cv.height),d=id.data;const q=v=>Math.round(v/12)*12;for(let i=0,j=0;i<d.length;i+=4,j++){const x=j%cv.width,y=(j/cv.width)|0,n=((x+y)&1?4:-4)+(Math.random()-.5)*6;d[i]=q(d[i]+n);d[i+1]=q(d[i+1]+n);d[i+2]=q(d[i+2]+n)}cx.putImageData(id,0,0);
 }
 addEventListener('resize',()=>{clearTimeout(paintSky._);paintSky._=setTimeout(paintSky,150)});
 
