@@ -55,7 +55,7 @@ class MyUPES:
         self.user_id = ""
         self.email = ""
         self.name = ""
-        self._login(sap_id.replace(" ", ""), password)
+        self._login(sap_id.strip().replace(" ", ""), password.strip("\r\n"))
 
     # ---- auth -------------------------------------------------------------
     def _login(self, sap_id: str, password: str) -> None:
