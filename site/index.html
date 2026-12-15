@@ -196,7 +196,7 @@ async function unseal(box,pass){
 function askPass(box){
   return new Promise(res=>{
     const l=$('#lock');l.hidden=false;const inp=$('#lockIn');inp.focus();
-    inp.onkeydown=async e=>{if(e.key!=='Enter')return;try{const d=await unseal(box,inp.value);localStorage.jPass=inp.value;l.hidden=true;res(d)}catch(_){$('#lockMsg').textContent='nope. try again.';inp.value=''}};
+    inp.onkeydown=async e=>{if(e.key!=='Enter')return;const v=inp.value.trim();try{const d=await unseal(box,v);localStorage.jPass=v;l.hidden=true;res(d)}catch(_){$('#lockMsg').textContent='That doesn\'t match the DASHBOARD_PASSPHRASE secret. Capitals count.';inp.value=''}};
   });
 }
 function live(label){$('#src').textContent=label;$('#src').style.color='var(--ok)';$('#src').style.borderColor='rgba(74,222,128,.3)'}
