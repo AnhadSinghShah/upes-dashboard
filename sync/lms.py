@@ -63,3 +63,45 @@ def deadlines(url: str, days_ahead: int = 60) -> list[dict]:
             "url": str(ev.get("URL", "")) or None,
         })
     return sorted(out, key=lambda x: x["due"])
+
+
+SITE = "https://lms.upes.ac.in"
+
+
+def deadlines_with_login(username: str, password: str, limit: int = 50) -> list[dict]:
+    """Same deadlines, using your own LMS username and password (Moodle mobile web service).
+
+    Only works if the LMS accepts a normal password login (not a Microsoft-only sign-in).
+    """
+    s = requests.Session()
+    r = s.post(f"{SITE}/login/token.php",
+               data={"username": username.strip(), "password": password, "service": "moodle_mobile_app"}, timeout=30)
+    j = r.json() if r.content else {}
+    tok = j.get("token")
+    if not tok:
+        raise RuntimeError(f"LMS login failed: {j.get('error') or r.status_code}")
+
+    def call(fn, **params):
+        data = {"wstoken": tok, "wsfunction": fn, "moodlewsrestformat": "json", **params}
+        res = s.post(f"{SITE}/webservice/rest/server.php", data=data, timeout=30).json()
+        if isinstance(res, dict) and res.get("exception"):
+            raise RuntimeError(f"LMS {fn}: {res.get('message')}")
+        return res
+
+    now = int(dt.datetime.now(IST).timestamp())
+    res = call("core_calendar_get_action_events_by_timesort",
+               timesortfrom=now - 86400, limitnum=limit)
+    out = []
+    for e in res.get("events", []):
+        when = dt.datetime.fromtimestamp(e.get("timesort") or e.get("timestart"), IST)
+        name = re.sub(r"\s+(is due|closes|due)$", "", e.get("name", ""), flags=re.I)
+        mod = (e.get("modulename") or "").lower()
+        out.append({
+            "uid": f"lms-{e.get('id')}",
+            "title": name,
+            "course": (e.get("course") or {}).get("fullname", ""),
+            "due": when.isoformat(),
+            "kind": "quiz" if mod == "quiz" else kind_of(name) if mod != "assign" else "assign",
+            "url": e.get("url"),
+        })
+    return sorted(out, key=lambda x: x["due"])

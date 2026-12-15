@@ -35,6 +35,8 @@ jobs:
           UPES_SAP_ID: ${{ secrets.UPES_SAP_ID }}
           UPES_PASSWORD: ${{ secrets.UPES_PASSWORD }}
           LMS_ICAL_URL: ${{ secrets.LMS_ICAL_URL }}
+          LMS_USERNAME: ${{ secrets.LMS_USERNAME }}
+          LMS_PASSWORD: ${{ secrets.LMS_PASSWORD }}
           GCAL_SERVICE_ACCOUNT: ${{ secrets.GCAL_SERVICE_ACCOUNT }}
           GCAL_CALENDAR_ID: ${{ secrets.GCAL_CALENDAR_ID }}
           DASHBOARD_PASSPHRASE: ${{ secrets.DASHBOARD_PASSPHRASE }}

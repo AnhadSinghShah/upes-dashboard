@@ -62,14 +62,25 @@ def main() -> int:
     monday = today - dt.timedelta(days=today.weekday())
     errors: list[str] = []
 
-    if not env("UPES_SAP_ID") or not env("UPES_PASSWORD"):
-        print("::error::Add the UPES_SAP_ID and UPES_PASSWORD secrets in Settings > Secrets and variables > Actions.")
-        return 1
-    uid, pw = env("UPES_SAP_ID", "").strip(), env("UPES_PASSWORD", "")
-    kind = "email" if "@" in uid else "digits" if uid.isdigit() else "mixed"
-    print(f"login id: {len(uid)} chars, {kind}; password: {len(pw)} chars"
-          f"{', has leading/trailing space' if pw != pw.strip() else ''}")
-    portal = MyUPES(uid, pw)
+    def shape(uid, pw):
+        kind = "email" if "@" in uid else "digits" if uid.isdigit() else "mixed"
+        return f"{len(uid)} chars, {kind}; password {len(pw)} chars"
+
+    # myUPES: try the SAP ID login, then the LMS/Outlook login if that fails.
+    tries = [(env("UPES_SAP_ID", "").strip(), env("UPES_PASSWORD", "")),
+             (env("LMS_USERNAME", "").strip(), env("LMS_PASSWORD", ""))]
+    portal = None
+    for uid, pw in tries:
+        if not uid or not pw:
+            continue
+        try:
+            portal = MyUPES(uid, pw)
+            print(f"myUPES login ok with id of {shape(uid, pw)}")
+            break
+        except Exception as e:
+            errors.append(f"myUPES login ({shape(uid, pw)}): {e}")
+            print("WARN", errors[-1])
+
     subjects: dict[str, dict] = {}
 
     def subject(name: str, code: str = "") -> str:
@@ -80,6 +91,8 @@ def main() -> int:
         return k
 
     try:
+        if not portal:
+            raise RuntimeError("not logged in")
         for c in portal.attendance():
             k = subject(c["name"], c["code"])
             subjects[k].update(attended=c["present"], total=c["total"])
@@ -88,6 +101,8 @@ def main() -> int:
 
     classes = []
     for wk in (0, 1):
+        if not portal:
+            break
         try:
             classes += portal.timetable(monday + dt.timedelta(weeks=wk))
         except Exception as e:
@@ -99,21 +114,26 @@ def main() -> int:
                           "sub": subject(c["name"], c["code"]), "room": c["room"], "faculty": c["faculty"]})
 
     deadlines = []
-    if env("LMS_ICAL_URL"):
-        try:
-            for d in lms.deadlines(env("LMS_ICAL_URL")):
-                deadlines.append({**d, "sub": match_subject(d["course"] or d["title"], subjects)})
-        except Exception as e:
-            errors.append(f"lms: {e}")
+    try:
+        raw = []
+        if env("LMS_ICAL_URL"):
+            raw = lms.deadlines(env("LMS_ICAL_URL"))
+        elif env("LMS_USERNAME") and env("LMS_PASSWORD"):
+            raw = lms.deadlines_with_login(env("LMS_USERNAME"), env("LMS_PASSWORD"))
+        for d in raw:
+            deadlines.append({**d, "sub": match_subject(d["course"] or d["title"], subjects)})
+    except Exception as e:
+        errors.append(f"lms: {e}")
+        print("WARN", errors[-1])
 
     notices = []
     try:
-        notices = portal.notifications()
+        notices = portal.notifications() if portal else []
     except Exception as e:
         errors.append(f"notifications: {e}")
 
     data = {
-        "student": {"name": (portal.name.split() or ["there"])[0]},
+        "student": {"name": ((portal.name.split() if portal else []) or ["Anhad"])[0]},
         "lastSync": now.isoformat(),
         "target": target,
         "subjects": subjects,
@@ -169,8 +189,9 @@ def main() -> int:
                                  "low": low}, indent=1))
 
     print(f"subjects={len(subjects)} classes={len(timetable)} deadlines={len(deadlines)} notices={len(notices)}")
-    for e in errors:
-        print("WARN", e)
+    if not portal and not deadlines:
+        print("::error::Could not log in to myUPES or the LMS. Check the login secrets.")
+        return 1
     return 0
 
 
