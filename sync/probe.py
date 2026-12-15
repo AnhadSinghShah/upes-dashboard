@@ -50,3 +50,20 @@ for m, path, body in calls:
         print(f"{m} {path} -> {r.status_code} {shape(j) if j is not None else len(r.content)}")
     except Exception as e:
         print(f"{m} {path} -> error {type(e).__name__}")
+
+# Academic-calendar entries are university-wide (not personal): print type, date, name.
+r = p.s.post("https://myupes-beta.upes.ac.in/apigateway/api/consolidatedcalendar",
+             json={"StudentUniqueID": sid, "StartDate": (today - dt.timedelta(days=3)).isoformat(),
+                   "EndDate": (today + dt.timedelta(days=45)).isoformat()}, timeout=30).json()
+for e in r if isinstance(r, list) else []:
+    print("CAL", str(e.get("EventDate"))[:10], "|", e.get("EventType"), "|", e.get("SubType"), "|", e.get("EventName"))
+# Timetable variants for this week: count only
+mon = today - dt.timedelta(days=today.weekday())
+f = lambda d: f"{d.day:02d}-{['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.month-1]}-{d.year}"
+for code in ["studentdashboard", "studenttimetable", "examtimetable", "exam"]:
+    try:
+        t = p.post("api/timetable", {"ActivityCode": code, "TimeTableContextDetails": {"SlotStartDate": f(mon), "SlotEndDate": f(mon + dt.timedelta(days=13)), "StudentCode": sid}})
+        arr = t if isinstance(t, list) else (t or {}).get("Items") or []
+        print("TT", code, len(arr), shape(arr[0]) if arr else "")
+    except Exception as e:
+        print("TT", code, "error", e)
