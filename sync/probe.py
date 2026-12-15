@@ -1,69 +1,51 @@
-"""Print the SHAPE of a few myUPES endpoints (status, keys, counts) - never values.
-The repo is public, so its Actions logs are too: nothing personal is printed here."""
-import datetime as dt
-import os
-import sys
+"""Print the SHAPE of attendance responses - keys and distinct status words only, never numbers or names.
+The repo is public, so Actions logs are too."""
+import datetime as dt, os, sys
 from pathlib import Path
-
 sys.path.insert(0, str(Path(__file__).parent))
 from myupes import MyUPES  # noqa: E402
 
-
-def shape(v, depth=0):
-    if isinstance(v, dict):
-        return "{" + ", ".join(f"{k}: {shape(x, depth + 1) if depth < 2 else type(x).__name__}" for k, x in list(v.items())[:40]) + "}"
-    if isinstance(v, list):
-        return f"list[{len(v)}]" + (" of " + shape(v[0], depth + 1) if v and depth < 2 else "")
-    return type(v).__name__
-
-
+p = None
 for uid, pw in [(os.environ.get("UPES_SAP_ID", ""), os.environ.get("UPES_PASSWORD", "")),
                 (os.environ.get("LMS_USERNAME", ""), os.environ.get("LMS_PASSWORD", ""))]:
     try:
-        p = MyUPES(uid, pw)
-        break
+        p = MyUPES(uid, pw); break
     except Exception:
-        p = None
+        pass
 if not p:
     sys.exit("login failed")
 sid = p.student_id
-today = dt.date.today()
-calls = [
-    ("GET", "integratons/api/data/exam-pro", None),
-    ("POST", "integratons/api/data/exam-pro", {"StudentUniqueID": sid}),
-    ("POST", "integratons/api/data/exam-pro", {"StudentId": sid, "ActivityCode": "examschedule"}),
-    ("GET", "api/calendarofevents", None),
-    ("POST", "api/calendarofevents", {"StudentUniqueID": sid}),
-    ("GET", "api/consolidatedcalendar", None),
-    ("POST", "api/consolidatedcalendar", {"StudentUniqueID": sid, "StartDate": today.isoformat(),
-                                         "EndDate": (today + dt.timedelta(days=30)).isoformat()}),
-    ("GET", "api/calendareventlist", None),
-    ("GET", "api/featureaccess/0", None),
-]
-for m, path, body in calls:
-    try:
-        r = p.s.request(m, "https://myupes-beta.upes.ac.in/apigateway/" + path, json=body, timeout=30)
-        try:
-            j = r.json()
-        except Exception:
-            j = None
-        print(f"{m} {path} -> {r.status_code} {shape(j) if j is not None else len(r.content)}")
-    except Exception as e:
-        print(f"{m} {path} -> error {type(e).__name__}")
-
-# Academic-calendar entries are university-wide (not personal): print type, date, name.
-r = p.s.post("https://myupes-beta.upes.ac.in/apigateway/api/consolidatedcalendar",
-             json={"StudentUniqueID": sid, "StartDate": (today - dt.timedelta(days=3)).isoformat(),
-                   "EndDate": (today + dt.timedelta(days=45)).isoformat()}, timeout=30).json()
-for e in r if isinstance(r, list) else []:
-    print("CAL", str(e.get("EventDate"))[:10], "|", e.get("EventType"), "|", e.get("SubType"), "|", e.get("EventName"))
-# Timetable variants for this week: count only
-mon = today - dt.timedelta(days=today.weekday())
-f = lambda d: f"{d.day:02d}-{['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.month-1]}-{d.year}"
-for code in ["studentdashboard", "studenttimetable", "examtimetable", "exam"]:
-    try:
-        t = p.post("api/timetable", {"ActivityCode": code, "TimeTableContextDetails": {"SlotStartDate": f(mon), "SlotEndDate": f(mon + dt.timedelta(days=13)), "StudentCode": sid}})
-        arr = t if isinstance(t, list) else (t or {}).get("Items") or []
-        print("TT", code, len(arr), shape(arr[0]) if arr else "")
-    except Exception as e:
-        print("TT", code, "error", e)
+fams = p.post("student-attendance/attendancedropdown", {"StudentUniqueID": sid, "IsAttendance": True}) or []
+print("FAMS", len(fams), "keys:", sorted(fams[0].keys()) if fams else None)
+terms = (fams[0].get("TermDropdownDetailsList") or []) if fams else []
+print("TERMS", len(terms), "keys:", sorted(terms[0].keys()) if terms else None)
+print("TERM current flags:", [bool(t.get("IsCurrentTerm")) for t in terms])
+term = next((t for t in terms if t.get("IsCurrentTerm")), terms[-1])
+mods = term.get("ModuleDropdownDetailsList") or []
+print("MODULES", len(mods), "keys:", sorted(mods[0].keys()) if mods else None)
+start, end = str(term.get("TermStartDate"))[:10], str(term.get("TermEndDate"))[:10]
+r = p.post("student-attendance/studentattendancesummary", {
+    "StudentUniqueID": sid, "CourseFamilyId": fams[0].get("CourseFamilyId"), "TermCodeId": term.get("TermCodeId"),
+    "CourseList": [{"ID": m.get("ModuleId"), "Name": m.get("ModuleName")} for m in mods],
+    "StartDate": start, "EndDate": dt.date.today().isoformat(), "TermStartDate": start, "TermEndDate": end}) or {}
+print("SUMMARY keys:", sorted(r.keys()))
+for k, v in r.items():
+    if k != "AttendanceInfo":
+        print("  ", k, "->", type(v).__name__, (sorted(v.keys()) if isinstance(v, dict) else ""))
+info = r.get("AttendanceInfo") or []
+print("COURSES", len(info))
+if info:
+    print("COURSE keys:", sorted(info[0].keys()))
+    det = info[0].get("AttendanceDetails") or []
+    print("DETAIL keys:", sorted(det[0].keys()) if det else None)
+    st = set()
+    for c in info:
+        for d in c.get("AttendanceDetails") or []:
+            st.add(str(d.get("AttendanceStatus")))
+    print("STATUS words:", sorted(st))
+    # which numeric-looking fields exist per course (names only)
+    print("NUMERIC course fields:", sorted(k for k, v in info[0].items() if isinstance(v, (int, float))))
+d2 = p.post("student-attendance/studentattendancesummary", {"SearchString": "dashboardattendance", "StudentUniqueID": sid}) or {}
+print("DASHBOARD keys:", sorted(d2.keys()) if isinstance(d2, dict) else type(d2).__name__)
+a = d2.get("AttendanceSummary") if isinstance(d2, dict) else None
+print("DASHBOARD AttendanceSummary keys:", sorted(a.keys()) if isinstance(a, dict) else type(a).__name__)
