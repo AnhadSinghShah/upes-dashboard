@@ -66,3 +66,13 @@ try:
           "| portal termwise differs from overall:", S.get("TotalPresentPercentage") != S.get("TotalPresentPercentageTermWise"))
 except Exception as e:
     print("cmp error", e)
+P = float(S.get("TotalPresentPercentage") or 0); C = S.get("TotalCondonedAttendanceCount") or 0
+rows = [d for c in info for d in c.get("AttendanceDetails") or []]
+cnd_abs = sum(1 for d in rows if d.get("AttendanceSubTypeCode") == "CNDN-ATTNDNC" and str(d.get("AttendanceStatus")).upper() == "ABSENT")
+cnd_all = sum(1 for d in rows if d.get("AttendanceSubTypeCode") == "CNDN-ATTNDNC")
+cra_abs = sum(1 for d in rows if d.get("AttendanceSubTypeCode") == "CRA" and str(d.get("AttendanceStatus")).upper() == "ABSENT")
+cra_pres = sum(1 for d in rows if d.get("AttendanceSubTypeCode") == "CRA" and str(d.get("AttendanceStatus")).upper() == "PRESENT")
+print("condoned rows absent == portal condoned:", cnd_abs == C, "| condoned rows all == portal condoned:", cnd_all == C, "| CRA rows: absent>0", cra_abs > 0, "present>0", cra_pres > 0)
+for name, val in [("(P+C)/T", (pres + C) / tot * 100), ("(P+cndabs)/T", (pres + cnd_abs) / tot * 100),
+                  ("(P+cnd+cra_abs)/T", (pres + cnd_abs + cra_abs) / tot * 100), ("P/(T-C)", pres / max(1, tot - C) * 100)]:
+    print("FORMULA", name, "matches portal (±0.6):", abs(val - P) < 0.6, "| floor match:", int(val) == int(P))
