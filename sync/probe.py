@@ -38,3 +38,27 @@ for m, path, body in tries:
         print(f"{m} {path.replace(p.user_id or 'x', '<uid>').replace(p.student_id, '<sid>')} -> {r.status_code} {shape(j) if j is not None else len(r.content)}")
     except Exception as e:
         print(m, path[:40], "error", type(e).__name__)
+r = p.s.post(G + "communication/api/circular/getlist", json={"StudentId": p.student_id, "PageNumber": 1, "PageSize": 20}, timeout=30)
+try:
+    print("CIRC errors:", {k: [m.replace(p.student_id, '<sid>')[:160] for m in v] for k, v in (r.json().get("errors") or {}).items()})
+except Exception as e:
+    print("CIRC parse", e)
+for m, path, body, params in [
+    ("POST", "communication/api/circular/getlist", {"query": {"StudentId": p.student_id}}, None),
+    ("POST", "communication/api/circular/getlist", {"query": {"StudentUniqueId": p.student_id, "PageNumber": 1, "PageSize": 20}}, None),
+    ("POST", "communication/api/circular/getlist", {"query": {"StudentUniqueID": p.student_id, "PageNo": 1, "PageSize": 20, "SearchText": ""}}, None),
+    ("GET", f"notification/bell/fetch/slcm/{p.user_id}/1/20", None, None),
+    ("GET", f"notification/bell/fetch/slcm", None, {"userId": p.user_id}),
+    ("POST", f"notification/bell/fetch/slcm/{p.user_id}", {}, None),
+    ("GET", f"notification/bell/fetch/slcm/{p.user_id}", None, {"pageNumber": 1, "pageSize": 20}),
+]:
+    try:
+        rr = p.s.request(m, G + path, json=body, params=params, timeout=30)
+        try: j = rr.json()
+        except Exception: j = None
+        extra = ""
+        if isinstance(j, dict) and j.get("errors"):
+            extra = " errs=" + str({k: [x[:100] for x in v] for k, v in j["errors"].items()}).replace(p.student_id, "<sid>")
+        print(f"T {m} {path.replace(p.user_id,'<uid>')} {params and list(params)} -> {rr.status_code} {shape(j) if j is not None else len(rr.content)}{extra}")
+    except Exception as e:
+        print("T error", type(e).__name__)
