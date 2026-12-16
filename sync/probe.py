@@ -62,3 +62,12 @@ for m, path, body, params in [
         print(f"T {m} {path.replace(p.user_id,'<uid>')} {params and list(params)} -> {rr.status_code} {shape(j) if j is not None else len(rr.content)}{extra}")
     except Exception as e:
         print("T error", type(e).__name__)
+j = p.s.get(G + f"notification/bell/fetch/slcm/{p.user_id}/1/50", timeout=30).json()
+it = (j.get("Item") or {})
+ns = it.get("Notifications") or []
+print("BELL total:", it.get("TotalNotificationCount"), "page:", len(ns))
+if ns:
+    print("BELL keys:", {k: type(v).__name__ for k, v in ns[0].items()})
+    for k in ("Module", "ModuleName", "Type", "NotificationType", "Category", "Source", "IsRead"):
+        if k in ns[0]:
+            print("BELL", k, "values:", sorted({str(n.get(k)) for n in ns})[:12])
