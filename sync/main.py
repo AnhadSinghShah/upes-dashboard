@@ -178,28 +178,52 @@ def main() -> int:
             errors.append(f"gcal: {e}")
             traceback.print_exc()
 
-    # ---- Telegram alerts (new deadlines, subjects dropping below target) ------
-    state = json.loads(STATE.read_text()) if STATE.exists() else {"deadlines": [], "low": []}
+    # ---- Phone alerts (ntfy and/or Telegram): new notices, new deadlines, attendance drops, morning brief
+    state = json.loads(STATE.read_text()) if STATE.exists() else {}
+    state.setdefault("deadlines", []); state.setdefault("low", []); state.setdefault("notices", [])
     h = lambda s: hashlib.sha1(s.encode()).hexdigest()[:16]
+    first_run = not STATE.exists() or "notices" not in json.loads(STATE.read_text() or "{}")
     new_dl = [d for d in deadlines if h(d["uid"]) not in state["deadlines"]]
+    new_nt = [n for n in notices if h(n["id"]) not in state["notices"]]
     low = [k for k, s in subjects.items() if s["total"] and s["attended"] / s["total"] * 100 < target]
     newly_low = [k for k in low if k not in state["low"]]
-    first_run = not STATE.exists()
-    if env("TELEGRAM_BOT_TOKEN") and env("TELEGRAM_CHAT_ID") and not first_run:
-        lines = []
-        for d in new_dl:
+    site = env("SITE_URL") or "https://anhadsinghshah.github.io/upes-dashboard/"
+    msgs = []  # (title, body, tags, priority)
+    if not first_run:
+        for n in new_nt[:5]:
+            msgs.append((f"myUPES: {n['title'][:80]}", n["body"][:300] or n["title"], "bell", 4))
+        for d in new_dl[:5]:
             when = dt.datetime.fromisoformat(d["due"]).strftime("%a %d %b, %H:%M")
-            lines.append(f"⚑ New: {d['title']} — due {when}")
+            msgs.append((f"New on LMS: {d['title'][:70]}", f"Due {when}" + (f" · {d['course']}" if d.get("course") else ""), "memo", 4))
         for k in newly_low:
             s = subjects[k]
             p = target / 100
-            need = -(-(p * s["total"] - s["attended"]) // (1 - p))
-            lines.append(f"⚠ {s['name']} is at {s['attended'] / s['total'] * 100:.1f}%. Attend the next {int(need)} to get back to {target:g}%.")
-        if lines:
-            alerts.send(env("TELEGRAM_BOT_TOKEN"), env("TELEGRAM_CHAT_ID"), "Chili\n\n" + "\n".join(lines))
+            need = int(-(-(p * s["total"] - s["attended"]) // (1 - p)))
+            msgs.append((f"Attendance alert: {s['name']}", f"{s['attended'] / s['total'] * 100:.1f}%. Attend the next {need} to get back to {target:g}%.", "warning", 4))
+    # Morning brief, once a day in the 7 AM (IST) run
+    if now.hour == 7 and state.get("brief") != today.isoformat():
+        todays = [c for c in classes if c["date"] == today.isoformat()]
+        soon = [d for d in deadlines if dt.datetime.fromisoformat(d["due"]).date() <= today + dt.timedelta(days=2)]
+        lines = [f"{c['start']} {c['name']}" + (f" ({c['room']})" if c.get("room") else "") for c in todays] or ["No classes today."]
+        lines += [f"Due {dt.datetime.fromisoformat(d['due']).strftime('%a %H:%M')}: {d['title']}" for d in soon]
+        msgs.append(("Good morning from Chili", "\n".join(lines), "sunny", 3))
+        state["brief"] = today.isoformat()
+    for title, body, tags, prio in msgs:
+        try:
+            if env("NTFY_TOPIC"):
+                alerts.ntfy(env("NTFY_TOPIC"), title, body, tags, prio, site)
+            if env("TELEGRAM_BOT_TOKEN") and env("TELEGRAM_CHAT_ID"):
+                alerts.send(env("TELEGRAM_BOT_TOKEN"), env("TELEGRAM_CHAT_ID"), f"{title}\n{body}")
+        except Exception as e:
+            errors.append(f"alert: {e}")
+    if env("NTFY_TOPIC") and env("NTFY_TEST") == "true":
+        alerts.ntfy(env("NTFY_TOPIC"), "Chili is connected 🌶️", "You'll get pop-ups here for new myUPES notices, LMS deadlines and attendance alerts.", "tada", 4, site)
+    print(f"alerts: {len(msgs)} sent, {len(new_nt)} new notices, {len(new_dl)} new deadlines")
     STATE.parent.mkdir(exist_ok=True)
-    STATE.write_text(json.dumps({"deadlines": sorted({h(d["uid"]) for d in deadlines} | set(state["deadlines"]))[-500:],
-                                 "low": low}, indent=1))
+    state["deadlines"] = sorted({h(d["uid"]) for d in deadlines} | set(state["deadlines"]))[-500:]
+    state["notices"] = sorted({h(n["id"]) for n in notices} | set(state["notices"]))[-500:]
+    state["low"] = low
+    STATE.write_text(json.dumps(state, indent=1))
 
     print(f"subjects={len(subjects)} classes={len(timetable)} deadlines={len(deadlines)} notices={len(notices)}")
     if not portal and not deadlines:

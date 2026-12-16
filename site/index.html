@@ -363,7 +363,7 @@ function render(){
 
   renderWeek(day);
   const N=D.notices||[];
-  $('#notices').innerHTML=N.length?N.map(n=>`<div class="trow" style="grid-template-columns:110px 1fr"><span style="color:var(--sub)">${esc((n.date||'').slice(0,10))}</span><span>${esc(n.title)}</span></div>`).join(''):'<div class="trow" style="grid-template-columns:1fr"><span style="color:var(--sub)">Portal notifications show up here after the first sync.</span></div>';
+  $('#notices').innerHTML=N.length?N.map(n=>`<div class="trow" style="grid-template-columns:110px 1fr"><span style="color:var(--sub)">${esc((n.date||'').slice(0,10))}${n.read===false?'<br><b class="hot">new</b>':''}</span><span><b style="font-weight:600">${esc(n.title)}</b>${n.body&&n.body!==n.title?`<br><small style="color:var(--sub)">${esc(n.body.slice(0,280))}</small>`:''}</span></div>`).join(''):'<div class="trow" style="grid-template-columns:1fr"><span style="color:var(--sub)">Portal notifications show up here after the first sync.</span></div>';
 }
 function renderWeek(today){
   const H0=8,H1=18,h=420,names=['Mon','Tue','Wed','Thu','Fri','Sat'],y=t=>(toMin(t)/60-H0)/(H1-H0)*h;

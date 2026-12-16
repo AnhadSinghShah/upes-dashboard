@@ -164,18 +164,26 @@ class MyUPES:
             })
         return out
 
-    def notifications(self, limit: int = 15) -> list[dict]:
-        """Bell notifications (best effort; the shape is not documented)."""
+    def notifications(self, limit: int = 40) -> list[dict]:
+        """Bell notifications, the same list as the bell icon in the myUPES app."""
         if not self.user_id:
             return []
-        r = self.get(f"notification/bell/fetch/slcm/{self.user_id}")
-        items = r if isinstance(r, list) else (r or {}).get("Items") or (r or {}).get("Data") or []
-        out = []
-        for n in items[:limit]:
-            if not isinstance(n, dict):
+        best: list = []
+        # The path ends in two paging numbers; try both orders and keep the fuller page.
+        for tail in (f"1/{limit}", f"{limit}/1", f"0/{limit}"):
+            try:
+                r = self.get(f"notification/bell/fetch/slcm/{self.user_id}/{tail}") or {}
+            except PortalError:
                 continue
-            title = n.get("Title") or n.get("Subject") or n.get("Message") or n.get("NotificationText") or ""
-            when = n.get("CreatedDate") or n.get("CreatedOn") or n.get("Date") or ""
-            if title:
-                out.append({"title": re.sub(r"<[^>]+>", "", str(title)).strip()[:200], "date": str(when)[:19]})
-        return out
+            items = ((r.get("Item") or {}).get("Notifications")) or []
+            if len(items) > len(best):
+                best = items
+        out = []
+        for n in best:
+            title = re.sub(r"<[^>]+>", " ", str(n.get("NotificationSubject") or "")).strip()
+            body = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", str(n.get("NotificationBody") or ""))).strip()
+            if title or body:
+                out.append({"id": str(n.get("NotificationId") or title + body[:40]), "title": (title or body)[:200],
+                            "body": body[:600], "date": str(n.get("RaisedOn") or "")[:19],
+                            "read": bool(n.get("IsMarkedAsRead"))})
+        return sorted(out, key=lambda x: x["date"], reverse=True)
