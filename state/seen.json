@@ -1,9 +1,6 @@
 {
  "deadlines": [],
- "low": [
-  "basic-chemistry",
-  "design-and-build-lab"
- ],
+ "low": [],
  "notices": [
   "0b9ca0b57c3c2bad",
   "0c3d26c3e94945ff",
@@ -20,6 +17,7 @@
   "7521c20cd0487ebb",
   "78a98710ed327008",
   "863afc24119d7beb",
+  "8f95d5732b654916",
   "94b08c22dfc71933",
   "960aa2a77895bbe1",
   "972f63a21cd1f0ee",
